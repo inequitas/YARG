@@ -11,6 +11,7 @@ using YARG.Core.Engine;
 using YARG.Core.Logging;
 using YARG.Core.Song;
 using YARG.Gameplay.HUD;
+using YARG.Gameplay.Practice;
 using YARG.Helpers;
 using YARG.Integration;
 using YARG.Integration.RB3E;
@@ -364,6 +365,19 @@ namespace YARG.Settings
             public ToggleSetting VoiceActivatedVocalStarPower { get; } = new(true);
             public ToggleSetting EnablePracticeSP { get; } = new(false);
             public SliderSetting PracticeRestartDelay { get; } = new(2f, 0.5f, 5f);
+            public DropdownSetting<CountInMode> PracticeCountIn { get; } = new(CountInMode.OneBar)
+            {
+                CountInMode.Off,
+                CountInMode.OneBar,
+                CountInMode.TwoBars,
+            };
+            public ToggleSetting PracticeAutoSpeed { get; } = new(false);
+            public IntSetting PracticeAutoSpeedStart { get; } = new(60, 10, 100);
+            public IntSetting PracticeAutoSpeedStep { get; } = new(5, 1, 50);
+            public IntSetting PracticeAutoSpeedTarget { get; } = new(100, 10, 200);
+            public IntSetting PracticeAutoSpeedThreshold { get; } = new(90, 1, 100);
+            public IntSetting PracticeAutoSpeedPasses { get; } = new(1, 1, 10);
+            public IntSetting PracticeAutoSpeedFails { get; } = new(0, 0, 10);
 
             public ToggleSetting ShowBattery { get; } = new(false, ShowBatteryCallback);
             public ToggleSetting ShowTime { get; } = new(false, ShowTimeCallback);

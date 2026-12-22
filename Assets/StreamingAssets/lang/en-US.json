@@ -1778,6 +1778,46 @@
                 "WithNumber": "{0} {1}",
                 "PercentageBased": "{0}% - {1}%"
             },
+            "RiffRepeater": {
+                "Pass": "Pass {0}",
+                "Best": "best {0}",
+                "Speed": "{0} speed",
+                "SpeedUp": "Speed up to {0}",
+                "SlowDown": "Slow down to {0}",
+                "LastPasses": "Last Passes",
+                "PassLine": "Pass {0}: {1} at {2} speed",
+                "Details": "{0} missed, {1} extra hits, longest streak {2}",
+                "Sections": "Sections",
+                "Today": "{0} this session",
+                "Mastery": "best {0} at {1} speed",
+                "Lanes": "Drums in the Last Pass",
+                "LaneLine": "{0}: {1}{2}",
+                "Late": ", {0} ms late (±{1})",
+                "Early": ", {0} ms early (±{1})",
+                "OnTime": ", on time (±{1})",
+                "Lane": {
+                    "FourLane": {
+                        "Kick": "Kick",
+                        "RedDrum": "Snare",
+                        "YellowDrum": "Yellow Tom",
+                        "BlueDrum": "Blue Tom",
+                        "GreenDrum": "Green Tom",
+                        "YellowCymbal": "Yellow Cymbal",
+                        "BlueCymbal": "Blue Cymbal",
+                        "GreenCymbal": "Green Cymbal",
+                        "Wildcard": "Any Drum"
+                    },
+                    "FiveLane": {
+                        "Kick": "Kick",
+                        "Red": "Snare",
+                        "Yellow": "Yellow Cymbal",
+                        "Blue": "Blue Tom",
+                        "Orange": "Orange Cymbal",
+                        "Green": "Green Tom",
+                        "Wildcard": "Any Drum"
+                    }
+                }
+            },
             "GuidePitch": "Guide Pitch",
             "GuidePitchToggle": "Toggle"
         },
@@ -2009,6 +2049,7 @@
             "Experimental": "Experimental",
             "HUD": "HUD",
             "Gameplay": "Gameplay",
+            "Practice": "Practice",
             "CrowdFX": "Crowd FX",
             "OutputConfiguration": "Output Configuration",
             "Accessibility": "Accessibility",
@@ -2508,6 +2549,43 @@
             "RequireAllDifficulties": {
                 "Name": "Require All Difficulties",
                 "Description": "Require show songs to have at least Easy, Medium, Hard, and Expert difficulties"
+            },
+            "PracticeCountIn": {
+                "Name": "Practice Count-In",
+                "Description": "Count in with metronome clicks before every practice loop. Uses the metronome volume.",
+                "Dropdown": {
+                    "Off": "Off",
+                    "OneBar": "1 Bar",
+                    "TwoBars": "2 Bars"
+                }
+            },
+            "PracticeAutoSpeed": {
+                "Name": "Automatic Practice Speed",
+                "Description": "Speed up by itself when you play a practice loop well enough. Drums only."
+            },
+            "PracticeAutoSpeedStart": {
+                "Name": "Start Speed",
+                "Description": "The song speed (in percent) that automatic practice speed starts at."
+            },
+            "PracticeAutoSpeedStep": {
+                "Name": "Speed Step",
+                "Description": "How much the song speed (in percent) changes at a time."
+            },
+            "PracticeAutoSpeedTarget": {
+                "Name": "Target Speed",
+                "Description": "The song speed (in percent) to stop speeding up at."
+            },
+            "PracticeAutoSpeedThreshold": {
+                "Name": "Notes Needed to Speed Up",
+                "Description": "The percentage of notes to hit in a loop before speeding up."
+            },
+            "PracticeAutoSpeedPasses": {
+                "Name": "Loops Needed to Speed Up",
+                "Description": "How many loops in a row must be good enough before speeding up."
+            },
+            "PracticeAutoSpeedFails": {
+                "Name": "Slow Down After",
+                "Description": "Slow down after this many loops in a row that were not good enough. Set to 0 to never slow down."
             },
             "PracticeRestartDelay": {
                 "Name": "Practice Restart Delay",

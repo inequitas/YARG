@@ -75,6 +75,12 @@ namespace YARG.Gameplay.HUD
 
             // Set text
             _sectionName.text = PracticeSectionHelper.ParseSectionName(section.Name);
+            string mastery = _practiceSectionMenu.GetMasteryLabel(realIndex);
+            if (mastery.Length > 0)
+            {
+                _sectionName.text += $"   <size=70%>{mastery}</size>";
+            }
+
             if (highlighted || between)
             {
                 _sectionName.color = _highlightedTextColor;

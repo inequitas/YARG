@@ -43,6 +43,9 @@ ExportedObj/
 .consulo/
 *.csproj
 !/Native/YargAudio/tests/GainIntegration/GainIntegration.csproj
+!/Tests/RiffRepeater/RiffRepeater.Tests.csproj
+/Tests/RiffRepeater/[Bb]in/
+/Tests/RiffRepeater/[Oo]bj/
 /Native/YargAudio/tests/GainIntegration/[Bb]in/
 /Native/YargAudio/tests/GainIntegration/[Oo]bj/
 /scripts/NativeBuild/[Bb]in/

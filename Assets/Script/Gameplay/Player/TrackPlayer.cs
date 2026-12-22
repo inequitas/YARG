@@ -346,7 +346,7 @@ namespace YARG.Gameplay.Player
 
         public InstrumentDifficulty<TNote> NoteTrack { get; private set; }
 
-        private InstrumentDifficulty<TNote> OriginalNoteTrack { get; set; }
+        public InstrumentDifficulty<TNote> OriginalNoteTrack { get; private set; }
 
         private int _currentMultiplier;
         private int _previousMultiplier;

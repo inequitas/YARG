@@ -1,8 +1,9 @@
-using System;
+﻿using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using YARG.Core.Input;
+using YARG.Gameplay.Practice;
 using YARG.Menu.Navigation;
 
 namespace YARG.Gameplay.HUD
@@ -21,6 +22,7 @@ namespace YARG.Gameplay.HUD
         private NavigatableBehaviour _aPositionNav;
         private NavigatableBehaviour _bPositionNav;
         private float _scrollTimer;
+        private TextMeshProUGUI _riffRepeaterText;
 
         protected override void OnEnable()
         {
@@ -44,6 +46,19 @@ namespace YARG.Gameplay.HUD
             }
 
             UpdatePositionText();
+            UpdateRiffRepeaterText();
+        }
+
+        private void UpdateRiffRepeaterText()
+        {
+            if (_riffRepeaterText == null)
+            {
+                _riffRepeaterText = RiffRepeaterText.CreateText(_aPositionText, transform, "Riff Repeater Summary",
+                    new Vector2(1f, 0.5f), new Vector2(-60f, 0f), new Vector2(620f, 900f), 26f,
+                    TextAlignmentOptions.Left);
+            }
+
+            _riffRepeaterText.text = GameManager.PracticeManager.RiffRepeater?.GetPauseSummary() ?? string.Empty;
         }
 
         protected override void OnDisable()

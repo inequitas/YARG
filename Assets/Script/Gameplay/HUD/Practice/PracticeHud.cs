@@ -7,6 +7,7 @@ using YARG.Assets.Script.Helpers;
 using YARG.Core;
 using YARG.Core.Chart;
 using YARG.Core.Input;
+using YARG.Gameplay.Practice;
 using YARG.Menu.Data;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
@@ -181,6 +182,14 @@ namespace YARG.Gameplay.HUD
 
             _bestPercentText.text = "0%";
             _sectionText.text = _sectionNames[_currentSectionIndex];
+        }
+
+        public TextMeshProUGUI CreateRiffRepeaterBanner()
+        {
+            // Just below the practice HUD, in the middle of the screen
+            return RiffRepeaterText.CreateText(_sectionText, transform, "Riff Repeater Banner",
+                new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(1200f, 160f), 40f,
+                TextAlignmentOptions.Top);
         }
 
         public void SetGuidePitchPartText(string status, Color color)

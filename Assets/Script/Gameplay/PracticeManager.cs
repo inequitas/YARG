@@ -6,6 +6,7 @@ using YARG.Core.Chart;
 using YARG.Core.Input;
 using YARG.Gameplay.HUD;
 using YARG.Gameplay.Player;
+using YARG.Gameplay.Practice;
 using YARG.Menu.Navigation;
 using YARG.Settings;
 
@@ -27,6 +28,8 @@ namespace YARG.Gameplay
         private SongChart _chart;
 
         private GuidePitchManager _guidePitchManager;
+
+        public RiffRepeaterSession RiffRepeater { get; private set; }
 
         public double TimeStart { get; private set; }
         public double TimeEnd   { get; private set; }
@@ -77,6 +80,7 @@ namespace YARG.Gameplay
             }
 
             _guidePitchManager?.Dispose();
+            RiffRepeater?.Dispose();
         }
 
         // Mouse click on the guide pitch hint icon. Routed through the same toggle as the orange
@@ -99,6 +103,8 @@ namespace YARG.Gameplay
                 return;
             }
 
+            RiffRepeater?.Update();
+
             // Reset when A/B positions were adjusted (e.g. from the pause menu) so that
             // stats are cleared and the song seeks to the updated start position on resume.
             double endPoint = TimeEnd + (SECTION_RESTART_DELAY * GameManager.SongSpeed);
@@ -112,6 +118,11 @@ namespace YARG.Gameplay
         {
             _chart = chart;
             _lastTick = chart.GetLastTick();
+
+            if (GameManager.IsPractice)
+            {
+                RiffRepeater = new RiffRepeaterSession(GameManager, chart, _practiceHud);
+            }
         }
 
         private void OnNavigationEvent(NavigationContext ctx)
@@ -133,10 +144,12 @@ namespace YARG.Gameplay
                 case MenuAction.Left:
                     GameManager.AdjustSongSpeedInPlace(-0.05f);
                     _practiceHud.ResetStats();
+                    RiffRepeater?.OnManualSpeedChange();
                     break;
                 case MenuAction.Right:
                     GameManager.AdjustSongSpeedInPlace(0.05f);
                     _practiceHud.ResetStats();
+                    RiffRepeater?.OnManualSpeedChange();
                     break;
                 // Reset
                 case MenuAction.Select:
@@ -232,7 +245,8 @@ namespace YARG.Gameplay
             GameManager.VocalTrack.AllowStarPower = allowPracticeSP;
             GameManager.VocalTrack.SetPracticeSection(tickStart, tickEnd);
 
-            GameManager.SetSongTime(timeStart, SettingsManager.Settings.PracticeRestartDelay.Value);
+            RiffRepeater?.OnLoopChanged(tickStart, tickEnd);
+            GameManager.SetSongTime(timeStart, GetLeadIn(timeStart));
 
             _practiceHud.SetSections(GetSectionsInPractice(_tickStart, _tickEnd));
             HasSelectedSection = true;
@@ -287,6 +301,8 @@ namespace YARG.Gameplay
 
         public void ResetPractice()
         {
+            // Before the HUD, since a speed change resets the stats that are shown there
+            RiffRepeater?.OnRestart();
             _practiceHud.ResetPractice();
 
             if (HasUpdatedAbPositions)
@@ -306,8 +322,13 @@ namespace YARG.Gameplay
             }
             GameManager.VocalTrack.ResetPracticeSection();
 
-            GameManager.SetSongTime(TimeStart, SettingsManager.Settings.PracticeRestartDelay.Value);
+            GameManager.SetSongTime(TimeStart, GetLeadIn(TimeStart));
             GameManager.Resume();
+        }
+
+        private double GetLeadIn(double timeStart)
+        {
+            return RiffRepeater?.PrepareLeadIn(timeStart) ?? SettingsManager.Settings.PracticeRestartDelay.Value;
         }
 
         private void EndStarPowerEffects()

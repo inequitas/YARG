@@ -70,6 +70,11 @@ namespace YARG.Gameplay.HUD
             }
         }
 
+        public string GetMasteryLabel(int index)
+        {
+            return GameManager.PracticeManager.RiffRepeater?.GetMasteryLabel(index) ?? string.Empty;
+        }
+
         public int? FirstSelectedIndex { get; private set; }
         public int? LastSelectedIndex  { get; private set; }
 
