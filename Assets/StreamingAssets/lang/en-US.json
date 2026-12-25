@@ -520,6 +520,7 @@
             "PlayableSongs": "PLAYABLE SONGS",
             "RandomSong": "RANDOM SONG",
             "Sort": {
+                "Difficulty": "Difficulty",
                 "Intensity": "Intensity: {0}",
                 "Unplayed": "Unplayed Songs",
                 "PlayCount": {
@@ -2552,12 +2553,20 @@
             },
             "PracticeCountIn": {
                 "Name": "Practice Count-In",
-                "Description": "Count in with metronome clicks before every practice loop. Uses the metronome volume.",
+                "Description": "Count in with metronome clicks before every practice loop, while the music fades in.",
                 "Dropdown": {
                     "Off": "Off",
                     "OneBar": "1 Bar",
                     "TwoBars": "2 Bars"
                 }
+            },
+            "PracticeCountInVolume": {
+                "Name": "Practice Count-In Volume",
+                "Description": "Volume of the count-in clicks. Independent of the metronome volume."
+            },
+            "PracticeHighlightMisses": {
+                "Name": "Highlight Missed Notes",
+                "Description": "Make notes that you missed earlier in practice larger and flash on the beat, until you hit them twice in a row. Drums only."
             },
             "PracticeAutoSpeed": {
                 "Name": "Automatic Practice Speed",

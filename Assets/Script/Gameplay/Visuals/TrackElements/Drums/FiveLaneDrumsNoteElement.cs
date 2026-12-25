@@ -130,6 +130,9 @@ namespace YARG.Gameplay.Visuals
                 color = colors.GetNoteStarPowerColor(colorIndex);
             }
 
+            color = HighlightColor(color);
+            colorNoStarPower = HighlightColor(colorNoStarPower);
+
             // Set the note color if not hidden
             if (!NoteRef.WasHit)
             {

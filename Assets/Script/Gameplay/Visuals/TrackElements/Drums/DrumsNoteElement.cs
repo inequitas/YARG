@@ -10,7 +10,12 @@ namespace YARG.Gameplay.Visuals
     public abstract class DrumsNoteElement : NoteElement<DrumNote, DrumsPlayer>, IThemeNoteCreator
     {
         
+        private const float MISSED_SCALE = 1.15f;
+        private const float MISSED_KICK_LENGTH = 1.6f;
+
         private Vector3? _scalingFactor = null;
+
+        private bool _isHighlighted;
 
         protected enum NoteType
         {
@@ -90,6 +95,38 @@ namespace YARG.Gameplay.Visuals
             {
                 gameObject.transform.localScale = Vector3.Scale(transform.localScale, _scalingFactor.Value);
             }
+
+            // Make notes stand out that were missed earlier in practice mode
+            _isHighlighted = GameManager.PracticeManager != null &&
+                GameManager.PracticeManager.RiffRepeater?.ShouldHighlight(Player, NoteRef) == true;
+            if (_isHighlighted)
+            {
+                // Regular kick notes already are as wide as the track
+                bool isFullWidth = NoteRef.Pad == 0 && Player.NumberOfDedicatedKickLanes == 0;
+                transform.localScale = Vector3.Scale(transform.localScale, isFullWidth
+                    ? new Vector3(1f, 1f, MISSED_KICK_LENGTH)
+                    : Vector3.one * MISSED_SCALE);
+            }
+        }
+
+        /// <summary>
+        /// Flashes the color towards white on the beat if the note was missed earlier in practice mode.
+        /// </summary>
+        protected System.Drawing.Color HighlightColor(System.Drawing.Color color)
+        {
+            if (!_isHighlighted || NoteRef.WasMissed)
+            {
+                return color;
+            }
+
+            float beat = (float) GameManager.BeatEventHandler.Visual.StrongBeat.CurrentPercentage;
+            float amount = Mathf.Lerp(0.8f, 0.2f, beat);
+            return System.Drawing.Color.FromArgb(
+                color.A,
+                (int) Mathf.Lerp(color.R, 255, amount),
+                (int) Mathf.Lerp(color.G, 255, amount),
+                (int) Mathf.Lerp(color.B, 255, amount)
+            );
         }
 
         protected abstract void UpdateColor();

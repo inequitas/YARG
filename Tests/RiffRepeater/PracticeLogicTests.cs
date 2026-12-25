@@ -41,6 +41,50 @@ namespace RiffRepeater.Tests
                 Array.Empty<LaneResult>(), singleSpeed);
     }
 
+    public class MissedNotesTests
+    {
+        [Test]
+        public void HittingANoteDoesntMarkIt()
+        {
+            var missed = new MissedNotes();
+            missed.RecordHit(10, Make.SNARE);
+            Assert.That(missed.Contains(10, Make.SNARE), Is.False);
+        }
+
+        [Test]
+        public void OnlyMarksTheMissedNoteOfAChord()
+        {
+            var missed = new MissedNotes();
+            missed.RecordMiss(10, Make.SNARE);
+            missed.RecordHit(10, Make.KICK);
+            Assert.That(missed.Contains(10, Make.SNARE), Is.True);
+            Assert.That(missed.Contains(10, Make.KICK), Is.False);
+            Assert.That(missed.Contains(20, Make.SNARE), Is.False);
+        }
+
+        [Test]
+        public void ClearsAfterTwoHitsInARow()
+        {
+            var missed = new MissedNotes();
+            missed.RecordMiss(10, Make.SNARE);
+            missed.RecordHit(10, Make.SNARE);
+            Assert.That(missed.Contains(10, Make.SNARE), Is.True);
+            missed.RecordHit(10, Make.SNARE);
+            Assert.That(missed.Contains(10, Make.SNARE), Is.False);
+        }
+
+        [Test]
+        public void AnotherMissStartsOver()
+        {
+            var missed = new MissedNotes();
+            missed.RecordMiss(10, Make.SNARE);
+            missed.RecordHit(10, Make.SNARE);
+            missed.RecordMiss(10, Make.SNARE);
+            missed.RecordHit(10, Make.SNARE);
+            Assert.That(missed.Contains(10, Make.SNARE), Is.True);
+        }
+    }
+
     public class PracticeStatsTrackerTests
     {
         [Test]
@@ -291,6 +335,49 @@ namespace RiffRepeater.Tests
             var plan = new CountInPlan(1, 1, 4, 0.5, 1, 0, new[] { 0, 0.5, 1, 1.5 });
             Assert.That(plan.HighClicks, Is.EqualTo(new[] { -1.0 }));
             Assert.That(plan.LowClicks, Is.EqualTo(new[] { -0.5 }));
+        }
+
+        [TestCase(0.6)]
+        [TestCase(1.0)]
+        public void MusicFadesInBeforeTheLoop(double speed)
+        {
+            var plan = new CountInPlan(10, 1, 4, 0.5, speed, 0, None);
+            Assert.That(plan.FadeStart, Is.EqualTo(10 - plan.LeadInSeconds * speed).Within(1e-9));
+            Assert.That(plan.FadeEnd, Is.EqualTo(9.5).Within(1e-9));
+        }
+
+        [Test]
+        public void ShortLeadInStillFades()
+        {
+            var plan = new CountInPlan(10, 0, 4, 1, 1, 0.5, None);
+            Assert.That(plan.FadeStart, Is.EqualTo(9.5));
+            Assert.That(plan.FadeEnd, Is.EqualTo(9.75));
+        }
+
+        [Test]
+        public void CountsToTheDownbeatAfterAPickup()
+        {
+            // 1 beat of 1/4, and then 4/4 at another tempo
+            var meter = CountInMeter.Choose(new CountInMeter(2, 1, 0.4),
+                new[] { new CountInMeter(0, 1, 0.4), new CountInMeter(2.4, 4, 0.5) });
+            var plan = new CountInPlan(2, 1, meter.BeatsPerBar, meter.SecondsPerBeat, 1, 0, None, meter.Time - 2);
+            Assert.That(plan.HighClicks, Is.EqualTo(new[] { 0.4 }).Within(1e-9));
+            Assert.That(plan.LowClicks, Is.EqualTo(new[] { 0.9, 1.4, 1.9 }).Within(1e-9));
+            Assert.That(plan.LeadInSeconds, Is.EqualTo(1.6 + CountInPlan.PADDING).Within(1e-9));
+        }
+
+        [Test]
+        public void ShortBarsCountFourBeats()
+        {
+            var meter = CountInMeter.Choose(new CountInMeter(10, 2, 0.5), new[] { new CountInMeter(60, 4, 0.5) });
+            Assert.That((meter.Time, meter.BeatsPerBar), Is.EqualTo((10.0, 4)));
+        }
+
+        [Test]
+        public void KeepsANormalMeter()
+        {
+            var meter = CountInMeter.Choose(new CountInMeter(10, 3, 0.5), new[] { new CountInMeter(10.5, 4, 0.5) });
+            Assert.That((meter.Time, meter.BeatsPerBar), Is.EqualTo((10.0, 3)));
         }
     }
 

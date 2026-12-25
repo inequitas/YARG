@@ -14,15 +14,18 @@ namespace YARG.Gameplay.Practice
         private readonly GameManager _gameManager;
         private readonly DrumsPlayer _player;
         private readonly PracticeStatsTracker _tracker;
+        private readonly MissedNotes _missedNotes;
         private readonly HashSet<DrumNote> _recorded = new();
 
         private DrumsEngine _engine;
 
-        public DrumPassRecorder(GameManager gameManager, DrumsPlayer player, PracticeStatsTracker tracker)
+        public DrumPassRecorder(GameManager gameManager, DrumsPlayer player, PracticeStatsTracker tracker,
+            MissedNotes missedNotes)
         {
             _gameManager = gameManager;
             _player = player;
             _tracker = tracker;
+            _missedNotes = missedNotes;
         }
 
         /// <summary>
@@ -104,6 +107,7 @@ namespace YARG.Gameplay.Practice
             }
 
             _tracker.RecordHit(note.Tick, note.Pad, offsetMs);
+            _missedNotes.RecordHit(note.Tick, note.Pad);
         }
 
         private void OnNoteMissed(int index, DrumNote note)
@@ -111,6 +115,7 @@ namespace YARG.Gameplay.Practice
             if (!note.IsBigRockEnding && _recorded.Add(note))
             {
                 _tracker.RecordMiss();
+                _missedNotes.RecordMiss(note.Tick, note.Pad);
             }
         }
 

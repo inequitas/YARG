@@ -45,6 +45,8 @@ namespace YARG.Audio.BASS
 
         private double _volume = 1;
 
+        private (double Start, double End)? _fadeIn;
+
         private BassSong(string name, BassAudioManager manager, float speed, double volume,
             BassStemPipeline stemPipeline, bool clampStemVolume, OutputChannel? outputChannel)
             : base(name, manager, clampStemVolume)
@@ -226,6 +228,24 @@ namespace YARG.Audio.BASS
             _connection?.FadeTo(0, (int) (duration * SongMetadata.MILLISECOND_FACTOR));
         }
 
+        /// <summary>
+        /// Fades in the music between two song positions, without the one-shots mixed into it.
+        /// Takes effect from the next seek, and stays in place for the seeks after it.
+        /// </summary>
+        public void SetFadeIn(double start, double end) => _fadeIn = (start, end);
+
+        private void ApplyFadeIn(double songPosition)
+        {
+            if (_connection == null || _fadeIn is not { } fade)
+            {
+                return;
+            }
+
+            double start = (fade.Start - songPosition) / _speed;
+            double end = (fade.End - songPosition) / _speed;
+            _connection.SetMusicFadeIn(start, end);
+        }
+
         public double AlignmentDelay => _stemPipeline.AlignmentDelay;
 
         private double TotalStreamDelay => AlignmentDelay + _playbackDelay;
@@ -330,6 +350,7 @@ namespace YARG.Audio.BASS
             }
 
             RefreshToneChannels();
+            ApplyFadeIn(seekPosition - TotalStreamDelay);
 
             if (wasPlaying)
             {

@@ -246,6 +246,37 @@ namespace YARG.Audio.BASS
         public void FadeTo(double volume, int durationMilliseconds) =>
             _volumeMixer.SlideAttribute(ChannelAttribute.Volume, (float) volume, durationMilliseconds);
 
+        /// <summary>
+        /// Fades in the tempo stream only, so other sources in the song mixer keep their volume.
+        /// Times are in seconds of output from the current mixer position, and may be in the past.
+        /// </summary>
+        public void SetMusicFadeIn(double start, double end)
+        {
+            var nodes = new List<MixerNode>();
+            if (end <= 0 || end <= start)
+            {
+                nodes.Add(new MixerNode { Position = 0, Value = 1 });
+            }
+            else
+            {
+                float initial = start < 0 ? (float) (-start / (end - start)) : 0;
+                nodes.Add(new MixerNode { Position = 0, Value = initial });
+                if (start > 0)
+                {
+                    nodes.Add(new MixerNode { Position = ToMixerBytes(start), Value = 0 });
+                }
+
+                nodes.Add(new MixerNode { Position = ToMixerBytes(end), Value = 1 });
+            }
+
+            if (!BassMix.ChannelSetEnvelope(TempoStreamHandle, MixEnvelope.Volume, nodes.ToArray(), nodes.Count))
+            {
+                YargLogger.LogFormatError("Failed to fade in song: {0}", Bass.LastError);
+            }
+        }
+
+        private long ToMixerBytes(double seconds) => Bass.ChannelSeconds2Bytes(_songMixer.Handle, seconds);
+
         public double GetVolume()
         {
             _volumeMixer.GetAttribute(ChannelAttribute.Volume, out float volume);

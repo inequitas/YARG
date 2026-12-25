@@ -29,7 +29,7 @@ Read [INVENTORY.md](INVENTORY.md) for the design, decisions and differences from
 
 - **Count-in before the song starts** (`CountInPlayer`): for the first section, clicks are scheduled at negative
   audio times. Whether `BassOneShotChannel` plays those is unverified.
-- **Count-in volume and sound:** falls back to the Sine sample if the metronome is off. Changing the metronome
+- **Count-in volume and sound:** falls back to the Sine sample if the metronome is off. Changing the count-in
   volume only takes effect at the next loop.
 - **Text placement:** the banner (`PracticeHud.CreateRiffRepeaterBanner`) and pause summary
   (`PracticePause.UpdateRiffRepeaterText`) were positioned without seeing them. The section list adds the best

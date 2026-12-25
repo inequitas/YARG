@@ -371,6 +371,8 @@ namespace YARG.Settings
                 CountInMode.OneBar,
                 CountInMode.TwoBars,
             };
+            public VolumeSetting PracticeCountInVolume { get; } = new(0.5f);
+            public ToggleSetting PracticeHighlightMisses { get; } = new(true);
             public ToggleSetting PracticeAutoSpeed { get; } = new(false);
             public IntSetting PracticeAutoSpeedStart { get; } = new(60, 10, 100);
             public IntSetting PracticeAutoSpeedStep { get; } = new(5, 1, 50);

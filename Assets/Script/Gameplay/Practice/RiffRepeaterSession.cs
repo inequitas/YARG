@@ -26,6 +26,7 @@ namespace YARG.Gameplay.Practice
         private readonly SongChart _chart;
         private readonly CountInPlayer _countIn;
         private readonly AutoSpeedController _autoSpeed = new(GetAutoSpeedOptions());
+        private readonly MissedNotes _missedNotes = new();
         private readonly MasteryStore _mastery = new(
             Path.Combine(PathHelper.PersistentDataPath, "practice", "mastery.json"));
 
@@ -81,7 +82,7 @@ namespace YARG.Gameplay.Practice
             if (_tracker == null)
             {
                 _tracker = new PracticeStatsTracker(loop, SpeedPercent);
-                _recorder = new DrumPassRecorder(_gameManager, _player, _tracker);
+                _recorder = new DrumPassRecorder(_gameManager, _player, _tracker, _missedNotes);
             }
             else
             {
@@ -167,6 +168,13 @@ namespace YARG.Gameplay.Practice
             {
                 _banner.gameObject.SetActive(false);
             }
+        }
+
+        /// <returns>Whether to point out a note because the player missed it earlier.</returns>
+        public bool ShouldHighlight(DrumsPlayer player, DrumNote note)
+        {
+            return player == _player && SettingsManager.Settings.PracticeHighlightMisses.Value &&
+                _missedNotes.Contains(note.Tick, note.Pad);
         }
 
         /// <returns>Text for the practice section list, or an empty string.</returns>

@@ -27,8 +27,12 @@ To make an app: File > Build Profiles > macOS > Build.
 - [ ] Two sections at 60%: after a pass of 90% or more, the next pass is at 65%, with a message.
 - [ ] The banner percentage is right. Compare it with a pass where you miss notes on purpose.
 - [ ] The count-in is exactly 1 bar before A and in time, at 60% and at 100%.
+- [ ] The music fades in under the count-in, and the clicks stay equally loud.
+- [ ] A loop that starts with a 1-beat pickup bar still gets a full count-in, to the first full bar.
+- [ ] *Sort By > Difficulty* in the library groups songs by the difficulty for your instrument.
 - [ ] The count-in also works for the very first section, where it starts before the song does.
 - [ ] After restarting the game, the section list shows the colours and best results.
+- [ ] A missed note is larger and flashes in the next pass, and stops after two hits in a row.
 - [ ] A normal play of the same song saves its score as usual.
 - [ ] Restarting halfway through a pass doesn't add it to the history.
 - [ ] The banner and the pause menu text don't cover anything important.

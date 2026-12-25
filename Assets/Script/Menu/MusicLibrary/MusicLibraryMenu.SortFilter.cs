@@ -5,12 +5,14 @@ using Cysharp.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using YARG.Core;
 using YARG.Core.Song;
 using YARG.Helpers;
 using YARG.Helpers.Extensions;
 using YARG.Localization;
 using YARG.Menu.Data;
 using YARG.Menu.Persistent;
+using YARG.Player;
 using YARG.Playlists;
 using YARG.Settings;
 using YARG.Song;
@@ -325,7 +327,11 @@ namespace YARG.Menu.MusicLibrary
             }
 
             SortAttribute nextSort;
-            if (SettingsManager.Settings.LibrarySort >= SortAttribute.Random)
+            if (SettingsManager.Settings.LibrarySort == SortAttribute.Random)
+            {
+                nextSort = GetDifficultySort() ?? SortAttribute.Name;
+            }
+            else if (SettingsManager.Settings.LibrarySort > SortAttribute.Random)
             {
                 nextSort = SortAttribute.Name;
             }
@@ -337,6 +343,32 @@ namespace YARG.Menu.MusicLibrary
             }
 
             ChangeSort(nextSort);
+        }
+
+        /// <returns>
+        /// The sort by difficulty for the first player's instrument, or null if there is none.
+        /// </returns>
+        public static SortAttribute? GetDifficultySort()
+        {
+            var profile = PlayerContainer.Players
+                .Select(player => player.Profile)
+                .FirstOrDefault(profile => !profile.IsBot);
+            if (profile == null)
+            {
+                return null;
+            }
+
+            // Electronic kits can play every kind of drum chart
+            if (profile.GameMode == GameMode.EliteDrums)
+            {
+                return MidiDrumkitHelper.Instruments.Any(SongContainer.HasInstrument)
+                    ? SortAttribute.AggregateDrums
+                    : null;
+            }
+
+            return SongContainer.HasInstrument(profile.CurrentInstrument)
+                ? profile.CurrentInstrument.ToSortAttribute()
+                : null;
         }
 
         private bool SetIndexToFirstRecommendedSong()

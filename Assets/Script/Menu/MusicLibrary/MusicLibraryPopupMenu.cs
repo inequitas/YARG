@@ -443,6 +443,16 @@ namespace YARG.Menu.MusicLibrary
                 return;
             }
 
+            // The instrument sorts are by difficulty, but don't say so, and are easy to miss
+            if (MusicLibraryMenu.GetDifficultySort() is { } difficultySort)
+            {
+                CreateItemUnlocalized(Localize.Key("Menu.MusicLibrary.Sort.Difficulty"), () =>
+                {
+                    _musicLibrary.ChangeSort(difficultySort);
+                    Close();
+                });
+            }
+
             foreach (var sort in EnumExtensions<SortAttribute>.Values)
             {
                 // Skip theses because they don't make sense

@@ -18,12 +18,16 @@ namespace YARG.Gameplay.Practice
 
     /// <summary>
     /// Plays the count-in clicks before a practice loop. Like <see cref="MetronomeScheduler"/>,
-    /// the clicks are mixed into the song, so they are exactly in time at every speed.
+    /// the clicks are mixed into the song, so they are exactly in time at every speed. The music
+    /// fades in underneath them.
     /// </summary>
     public sealed class CountInPlayer : IDisposable
     {
         // Used if the player has the regular metronome turned off
         private const MetronomeSample DEFAULT_SAMPLE = MetronomeSample.Sine;
+
+        // The samples are at full scale, so this leaves some room for the music
+        private const double MAX_GAIN = 0.8;
 
         private readonly GameManager _gameManager;
         private readonly SyncTrack _syncTrack;
@@ -45,9 +49,10 @@ namespace YARG.Gameplay.Practice
         public double Prepare(double loopStart)
         {
             var metronome = SettingsManager.Settings.MetronomeSound.Value;
-            var tempo = _syncTrack.Tempos.LowerBoundElement(loopStart) ?? _syncTrack.Tempos[0];
             var timeSignature = _syncTrack.TimeSignatures.LowerBoundElement(loopStart) ??
                 _syncTrack.TimeSignatures[0];
+            var meter = CountInMeter.Choose(GetMeter(loopStart, timeSignature),
+                _syncTrack.TimeSignatures.Select(change => GetMeter(change.Time, change)));
 
             int bars = SettingsManager.Settings.PracticeCountIn.Value switch
             {
@@ -59,13 +64,20 @@ namespace YARG.Gameplay.Practice
             var plan = new CountInPlan(
                 loopStart,
                 bars,
-                (int) timeSignature.Numerator,
-                tempo.SecondsPerBeat * 4 / timeSignature.Denominator,
+                meter.BeatsPerBar,
+                meter.SecondsPerBeat,
                 _gameManager.SongSpeed,
                 SettingsManager.Settings.PracticeRestartDelay.Value,
                 metronome == MetronomeSample.None
                     ? Array.Empty<double>()
-                    : _syncTrack.Beatlines.Select(beatline => beatline.Time).ToArray());
+                    : _syncTrack.Beatlines.Select(beatline => beatline.Time).ToArray(),
+                meter.Time - loopStart);
+
+            if (_gameManager.Mixer is BassSong song)
+            {
+                song.SetFadeIn(_gameManager.GetAudioPlaybackTime(plan.FadeStart),
+                    _gameManager.GetAudioPlaybackTime(plan.FadeEnd));
+            }
 
             if (bars == 0 && _highChannel == null)
             {
@@ -75,6 +87,13 @@ namespace YARG.Gameplay.Practice
             Schedule(metronome == MetronomeSample.None ? DEFAULT_SAMPLE : metronome,
                 ToAudioTimes(plan.HighClicks), ToAudioTimes(plan.LowClicks));
             return plan.LeadInSeconds;
+        }
+
+        private CountInMeter GetMeter(double time, TimeSignatureChange timeSignature)
+        {
+            var tempo = _syncTrack.Tempos.LowerBoundElement(time) ?? _syncTrack.Tempos[0];
+            return new CountInMeter(time, (int) timeSignature.Numerator,
+                tempo.SecondsPerBeat * 4 / timeSignature.Denominator);
         }
 
         private double[] ToAudioTimes(IReadOnlyList<double> songTimes)
@@ -97,8 +116,7 @@ namespace YARG.Gameplay.Practice
                 _lowChannel.UpdateSchedule(low);
             }
 
-            double volume = GlobalAudioHandler.GetTrueVolume(SongStem.Metronome) *
-                AudioHelpers.MetronomeSamples[(int) sample].Volume;
+            double volume = SettingsManager.Settings.PracticeCountInVolume.Value * MAX_GAIN;
             _highChannel.SetVolume(volume);
             _lowChannel.SetVolume(volume);
         }

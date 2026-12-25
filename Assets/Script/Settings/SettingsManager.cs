@@ -48,6 +48,8 @@ namespace YARG.Settings
                 nameof(Settings.EnablePracticeSP),
                 nameof(Settings.PracticeRestartDelay),
                 nameof(Settings.PracticeCountIn),
+                nameof(Settings.PracticeCountInVolume),
+                nameof(Settings.PracticeHighlightMisses),
                 nameof(Settings.PracticeAutoSpeed),
                 nameof(Settings.PracticeAutoSpeedStart),
                 nameof(Settings.PracticeAutoSpeedStep),
