@@ -12,6 +12,8 @@ namespace YARG.Gameplay.Visuals
 {
     public sealed class FourLaneDrumsNoteElement : DrumsNoteElement
     {
+        private MeshRenderer _kitShadow;
+
         protected override void InitializeElement()
         {
             base.InitializeElement();
@@ -26,7 +28,7 @@ namespace YARG.Gameplay.Visuals
                 bool isCymbal = NoteRef.Pad >= (int) FourLaneDrumPad.YellowCymbal;
 
                 // Set the position
-                transform.localPosition = new Vector3(GetElementX(position, Player.LaneCount), 0f, 0f);
+                transform.localPosition = new Vector3(Player.GetLaneX(position), Player.GetPadHeight(NoteRef.Pad), 0f);
 
                 // Get which note model to use
                 NoteGroup = noteGroups[GetNoteGroup(isCymbal)];
@@ -46,7 +48,7 @@ namespace YARG.Gameplay.Visuals
 
                 // Set the position
                 var position = Player.GetHighwayOrderingInfo(highwayIndex).Position;
-                transform.localPosition = new Vector3(GetElementX(position, Player.LaneCount), 0f, 0f);
+                transform.localPosition = new Vector3(Player.GetLaneX(position), 0f, 0f);
 
                 NoteGroup = noteGroups[(int) NoteType.DedicatedLaneKick];
             }
@@ -78,6 +80,34 @@ namespace YARG.Gameplay.Visuals
 
             // Set note color
             UpdateColor();
+
+            UpdateKitShadow();
+        }
+
+        // Shows where a raised cymbal is on the track
+        private void UpdateKitShadow()
+        {
+            float height = Player.GetPadHeight(NoteRef.Pad);
+
+            // Notes are reused, so an earlier note may have made the shadow
+            if (_kitShadow != null)
+            {
+                _kitShadow.gameObject.SetActive(height > 0f);
+            }
+
+            if (height <= 0f)
+            {
+                return;
+            }
+
+            if (_kitShadow == null)
+            {
+                _kitShadow = KitShadow.Create(transform);
+            }
+
+            var colorIndex = Player.GetHighwayOrderingInfo(NoteRef.Pad).ColorIndex;
+            KitShadow.Place(_kitShadow, height, Player.KitShadowWidth);
+            KitShadow.SetColor(_kitShadow, Player.Player.ColorProfile.FourLaneDrums.GetNoteColor(colorIndex).ToUnityColor());
         }
 
         protected override void UpdateElement()

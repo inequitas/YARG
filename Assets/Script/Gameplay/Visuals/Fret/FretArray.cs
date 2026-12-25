@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using YARG.Core.Chart;
+using YARG.Helpers.Extensions;
 using YARG.Themes;
 using static YARG.Core.Game.ColorProfile;
 
@@ -208,6 +209,18 @@ namespace YARG.Gameplay.Visuals
             }
         }
         #nullable restore
+
+        /// <summary>
+        /// Moves the fret of a note type to another place than <c>Initialize</c> gave it.
+        /// </summary>
+        /// <returns>The transform of the fret.</returns>
+        public Transform PlaceFret(int index, float x, float y, float width)
+        {
+            var fret = _frets[index].transform;
+            fret.localPosition = new Vector3(x, y, 0f);
+            fret.localScale = fret.localScale.WithX(width / (WIDTH_NUMERATOR / WIDTH_DENOMINATOR));
+            return fret;
+        }
 
         /// <summary>
         /// Re-applies colors to the already-created frets, optionally remapping which

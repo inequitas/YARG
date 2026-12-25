@@ -190,6 +190,8 @@ namespace YARG.Settings
                 nameof(Settings.EnableHighwayAnimation),
                 nameof(Settings.KickBounceMultiplier),
                 nameof(Settings.HighwayTiltMultiplier),
+                nameof(Settings.DrumKitLook),
+                nameof(Settings.DrumKitSwapCrashAndRide),
 
                 new HeaderMetadata("HUD", showPreview: true),
                 nameof(Settings.ShowHitWindow),

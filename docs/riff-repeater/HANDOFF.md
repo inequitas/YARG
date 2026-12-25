@@ -49,6 +49,13 @@ Read [INVENTORY.md](INVENTORY.md) for the design, decisions and differences from
 - `DrumPassRecorder` must attach again for every new loop, because that creates a new engine.
 - `Assets/Script/Gameplay/Practice/Logic` must not use Unity or YARG.Core. The test project compiles it alone.
 
+## Drum kit look
+
+- `DrumKitLayout` has the lane positions. `DrumsPlayer.KitLook.cs` applies them, through `GetLaneX` and
+  `GetPadHeight`. Use those for anything new on the drum highway, instead of `GetElementX`.
+- Only for Pro Drums, and only if at least one cymbal has its own lane.
+- Pads and notes are raised equally. If they aren't, notes seem to arrive early or late.
+
 ## Conventions
 
 - C# 9. Source files are UTF-8 with BOM and CRLF, like the rest of YARG. New files in `Assets` need their `.meta`.

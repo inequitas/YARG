@@ -24,7 +24,7 @@ using static YARG.Core.Game.ColorProfile;
 
 namespace YARG.Gameplay.Player
 {
-    public class DrumsPlayer : TrackPlayer<DrumsEngine, DrumNote>
+    public partial class DrumsPlayer : TrackPlayer<DrumsEngine, DrumNote>
     {
         private const float DRUM_PAD_FLASH_HOLD_DURATION = 0.2f;
         // Only used for Circular's kick animation (see AnimateFret/PlayKickFretAnimation call
@@ -51,7 +51,7 @@ namespace YARG.Gameplay.Player
         // indistinguishable from 1x kicks by pad number
         public const int DOUBLE_KICK_FRET_INDEX = int.MaxValue;
 
-        private float FRET_ARRAY_PADDING_CORRECTION => 0.97f * 5 / LaneCount;
+        private float FRET_ARRAY_PADDING_CORRECTION => 0.97f * 5 / LaneCount * KitLaneScale;
 
         private int _kick;
         private int _wildcard;
@@ -330,6 +330,7 @@ namespace YARG.Gameplay.Player
                 Player.ThemePreset,
                 _fiveLaneMode ? VisualStyle.FiveLaneDrums : VisualStyle.FourLaneDrums
             );
+            ApplyKitLook(colors);
 
             // Particle 0 is always kick fret
             _kickFretFlash.Initialize(colors.GetParticleColor(0).ToUnityColor());
@@ -448,7 +449,7 @@ namespace YARG.Gameplay.Player
 
                 var highwayOrderingIndex = rightmostNote.IsDoubleKick ? DOUBLE_KICK_FRET_INDEX : rightmostNote.Pad;
 
-                var fillLanePosition = GetHighwayOrderingInfo(highwayOrderingIndex).Position;
+                var fillLanePosition = GetFillLanePosition(GetHighwayOrderingInfo(highwayOrderingIndex).Position);
 
                 int candidateIndex = -1;
 
@@ -647,8 +648,7 @@ namespace YARG.Gameplay.Player
                         newDoubleKickLane.SetAppearance(
                             Player.Profile.CurrentInstrument,
                             DOUBLE_KICK_FRET_INDEX,
-                            doubleKickPosition,
-                            LaneCount,
+                            GetLaneX(doubleKickPosition),
                             doubleKickColor
                         );
 
@@ -682,8 +682,7 @@ namespace YARG.Gameplay.Player
             lane.SetAppearance(
                 Player.Profile.CurrentInstrument,
                 note.LaneNote,
-                highwayOrderingInfo.Position,
-                LaneCount,
+                GetLaneX(highwayOrderingInfo.Position),
                 laneColor
             );
 
@@ -718,10 +717,10 @@ namespace YARG.Gameplay.Player
             lane.SetAppearance(
                 Player.Profile.CurrentInstrument,
                 highwayIndex,
-                highwayOrderingInfo.Position,
-                LaneCount,
+                GetLaneX(highwayOrderingInfo.Position),
                 laneColor
             );
+            lane.MultiplyScale(KitLaneScale);
         }
 
         protected override void ModifyLaneFromNote(LaneElement lane, DrumNote note)
@@ -1512,6 +1511,8 @@ namespace YARG.Gameplay.Player
                     }
                 }
             }
+
+            MakeKitLayout(ordering);
 
             ResetLastHitTimes();
         }

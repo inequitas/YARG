@@ -1590,6 +1590,16 @@
         }
     },
     "Gameplay": {
+        "DrumKit": {
+            "Kick": "Kick",
+            "Snare": "Snare",
+            "HiHat": "Hi-hat",
+            "Crash": "Crash",
+            "Ride": "Ride",
+            "Tom1": "Tom 1",
+            "Tom2": "Tom 2",
+            "FloorTom": "Floor tom"
+        },
         "Notifications": {
             "BassGroove": "BASS GROOVE",
             "CountdownGetReady": "Get Ready!",
@@ -2336,6 +2346,14 @@
                     "ChartFileDate": "Chart File Date",
                     "ReleaseDate": "Release Date"
                 }
+            },
+            "DrumKitLook": {
+                "Name": "Drum Kit Look",
+                "Description": "Make the Pro Drums highway look more like a drum kit, with gaps between the lanes, slightly raised cymbals and a name below each pad. Only works if cymbals have their own lane, see the highway configuration of your profile."
+            },
+            "DrumKitSwapCrashAndRide": {
+                "Name": "Drum Kit Look: Swap Crash and Ride Names",
+                "Description": "Name the blue cymbal \"Crash\" and the green cymbal \"Ride\", for charts that have them the other way around. This only changes the names below the pads."
             },
             "HighwayTiltMultiplier": {
                 "Name": "Highway Tilt Multiplier",

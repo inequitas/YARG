@@ -33,6 +33,9 @@ To make an app: File > Build Profiles > macOS > Build.
 - [ ] The count-in also works for the very first section, where it starts before the song does.
 - [ ] After restarting the game, the section list shows the colours and best results.
 - [ ] A missed note is larger and flashes in the next pass, and stops after two hits in a row.
+- [ ] With *Drum Kit Look* on and cymbals in their own lanes: there are gaps between the lanes, cymbals are raised,
+      and every pad has the right name. Raised notes meet their pad exactly when they should be hit.
+- [ ] With *Drum Kit Look* off, the highway looks like it does in regular YARG.
 - [ ] A normal play of the same song saves its score as usual.
 - [ ] Restarting halfway through a pass doesn't add it to the history.
 - [ ] The banner and the pause menu text don't cover anything important.

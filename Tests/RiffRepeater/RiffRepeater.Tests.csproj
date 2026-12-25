@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <Compile Include="../../Assets/Script/Gameplay/Practice/Logic/*.cs" LinkBase="Logic" />
+    <Compile Include="../../Assets/Script/Gameplay/Visuals/Fret/DrumKitLayout.cs" LinkBase="Logic" />
   </ItemGroup>
 
   <ItemGroup>
